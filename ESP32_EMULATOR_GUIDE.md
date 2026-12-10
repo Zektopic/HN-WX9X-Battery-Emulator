@@ -53,7 +53,7 @@ This guide details how to build and flash an **ESP32 Microcontroller Smart Batte
 2. Add ESP32 Board Support:
    * Go to `File ➔ Preferences ➔ Additional Boards Manager URLs`.
    * Add: `https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json`
-3. Open [`esp32_battery_emulator.ino`](file:///home/manupa/18650_battery_mod/esp32_battery_emulator.ino).
+3. Open [`esp32_battery_emulator.ino`](esp32_battery_emulator.ino).
 4. Select `Board: ESP32 Dev Module` and select your USB COM port.
 5. Click **Upload**.
 
@@ -81,5 +81,5 @@ When working with cut wires from the battery connector:
 4. **Triggering EC Polling (BAT_IN#):**
    * If the EC doesn't start polling I2C, connect the `BAT_IN#` wire to GND (optionally through a 1kΩ resistor). In OEM packs, this wire is grounded to signal battery insertion.
 
-*For full electrical schematics and waveform theory, see [Architecture & Theory Section 9](file:///home/manupa/18650_battery_mod/docs/ARCHITECTURE_AND_THEORY.md#9-pinout-identification-reverse-engineering-the-5-signal-wires).*
+*For full electrical schematics and waveform theory, see [Architecture & Theory Section 9](docs/ARCHITECTURE_AND_THEORY.md#9-pinout-identification-reverse-engineering-the-5-signal-wires).*
 

@@ -610,7 +610,7 @@ flowchart TD
 
 ### E. Stabilizing the System: 28W/30W Profile with 84°C Ceiling
 To stop this oscillation without requiring immediate hardware repasting:
-* In [`ec_voltage_patcher.py`](file:///home/manupa/18650_battery_mod/ec_voltage_patcher.py), we configured:
+* In [`ec_voltage_patcher.py`](../ec_voltage_patcher.py), we configured:
   * `--stapm-limit=28000` (28W sustained package power)
   * `--fast-limit=30000` (30W peak burst power)
   * `--slow-limit=28000` (28W average package power)
@@ -788,7 +788,7 @@ Kernel Status:             100% CLEAN
 
 ### D. Multi-Layer Persistence Guarantee
 All optimizations survive full reboots without manual intervention:
-1. **Systemd Service:** [`ec-voltage-patcher.service`](file:///etc/systemd/system/ec-voltage-patcher.service) is enabled and starts at multi-user target, running [`ec_voltage_patcher.py`](file:///home/manupa/18650_battery_mod/ec_voltage_patcher.py) as root.
+1. **Systemd Service:** `/etc/systemd/system/ec-voltage-patcher.service` is enabled and starts at multi-user target, running [`ec_voltage_patcher.py`](../ec_voltage_patcher.py) as root.
 2. **SMU Re-enforcement:** The daemon continuously re-asserts the 35W/38W limits and GPU 1.2 GHz VRAM pin every 3.0 seconds.
 3. **EC RAM Emulation:** The daemon injects battery registers every 20ms (50 Hz) to satisfy ACPI `_BIX` and `_BST`.
 4. **BOINC GPU State:** Configured with `--set_gpu_mode always` and persisted to disk in `/var/lib/boinc-client/client_state.xml` (`<user_gpu_request>1</user_gpu_request>`).

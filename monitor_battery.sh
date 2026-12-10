@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 # Real-Time Battery, CPU Boost (3.0+ GHz), & Ryzen Power Monitor
+set -euo pipefail
+
+if ! command -v watch >/dev/null 2>&1; then
+  echo "Error: 'watch' command is required to run monitor_battery.sh" >&2
+  exit 1
+fi
 
 watch -n 1 '
 echo "=================================================="
@@ -29,7 +35,11 @@ grep "cpu MHz" /proc/cpuinfo 2>/dev/null | awk "{
 echo ""
 echo "--- Ryzen SMU Power State ---"
 if [ -x /usr/local/bin/ryzenadj ]; then
-  sudo /usr/local/bin/ryzenadj -i 2>/dev/null | grep -iE "stapm limit|ppt limit fast|edc limit vdd|thm limit core|thm value core" | head -n 5
+  if [ "$(id -u)" -eq 0 ]; then
+    /usr/local/bin/ryzenadj -i 2>/dev/null | grep -iE "stapm limit|ppt limit fast|edc limit vdd|thm limit core|thm value core" | head -n 5 || true
+  else
+    sudo -n /usr/local/bin/ryzenadj -i 2>/dev/null | grep -iE "stapm limit|ppt limit fast|edc limit vdd|thm limit core|thm value core" | head -n 5 || echo "Run as root (or configure passwordless sudo) for SMU telemetry"
+  fi
 fi
 
 echo ""
