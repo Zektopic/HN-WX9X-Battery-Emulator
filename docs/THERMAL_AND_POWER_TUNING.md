@@ -6,7 +6,7 @@ This guide explains how to customize, calibrate, and verify thermal ceilings, fr
 
 ## 🎯 Tuning Goals & Preset Profiles
 
-Depending on your use case, you can adjust the SMU parameters in [`ec_voltage_patcher.py`](file:///home/manupa/18650_battery_mod/ec_voltage_patcher.py) to achieve your desired balance between clock speeds, temperatures, and fan acoustics.
+Depending on your use case, you can adjust the SMU parameters in [`ec_voltage_patcher.py`](../ec_voltage_patcher.py) to achieve your desired balance between clock speeds, temperatures, and fan acoustics.
 
 ### Profile Comparison Matrix
 
@@ -21,7 +21,7 @@ Depending on your use case, you can adjust the SMU parameters in [`ec_voltage_pa
 
 ## ⚙️ How to Customize Parameters
 
-To modify your operating parameters, edit the `apply_fast_ppt()` function inside [`ec_voltage_patcher.py`](file:///home/manupa/18650_battery_mod/ec_voltage_patcher.py):
+To modify your operating parameters, edit `RYZENADJ_OPTION_A_ARGS` inside [`ec_voltage_patcher.py`](../ec_voltage_patcher.py):
 
 ```python
 def apply_fast_ppt():
@@ -94,7 +94,7 @@ The Huawei MateBook D motherboard's VRM controller / PWM circuitry features a ha
 ### E. Alternative Profile: GPU-Biased Compute (GPU @ ~950 MHz, CPU @ 2.10 GHz Base)
 
 > [!NOTE]
-> The active default profile in [`ec_voltage_patcher.py`](file:///home/manupa/18650_battery_mod/ec_voltage_patcher.py) is **Option A (Balanced 35W)**: CPU turbo boosting dynamically at **~2.75 – 2.85 GHz**, GPU at **~700 – 750 MHz (State 1)**, and VRAM pinned at **1,200 MHz (State 3)**.
+> The active default profile in [`ec_voltage_patcher.py`](../ec_voltage_patcher.py) is **Option A (Balanced 35W)**: CPU turbo boosting dynamically at **~2.75 – 2.85 GHz**, GPU at **~700 – 750 MHz (State 1)**, and VRAM pinned at **1,200 MHz (State 3)**.
 > If your workload is primarily GPU-bound, you can optionally switch to the GPU-biased profile below.
 
 #### 1. The Monolithic 35W Power Trade-Off
@@ -142,7 +142,7 @@ with open("/sys/devices/system/cpu/cpufreq/boost", "w") as f:
 ### 1. Monitor Clocks and SMU Limits
 Run the built-in monitor dashboard:
 ```bash
-/home/manupa/18650_battery_mod/monitor_battery.sh
+./monitor_battery.sh
 ```
 
 ### 2. Check Active SMU Register Values

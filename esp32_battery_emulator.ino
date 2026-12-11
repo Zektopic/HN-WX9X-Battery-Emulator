@@ -25,7 +25,7 @@ volatile uint16_t full_cap_mah = 3610;       // Design Full Capacity (3610 mAh)
 volatile uint16_t remaining_cap_mah = 2880;  // Remaining Capacity (2880 mAh)
 volatile int16_t  live_current_ma = 0;       // Current (0 mA)
 
-uint8_t current_reg = 0x00;
+volatile uint8_t current_reg = 0x00;
 
 void setup() {
   Serial.begin(115200);
@@ -61,8 +61,12 @@ void loop() {
 
 // Executed when Laptop EC sends a register command byte over SMBus
 void onReceiveEvent(int bytesReceived) {
+  (void)bytesReceived;
   if (Wire.available()) {
     current_reg = Wire.read(); // Store requested SBS Command Register
+  }
+  while (Wire.available()) {
+    (void)Wire.read(); // Drain any extra trailing SMBus bytes
   }
 }
 

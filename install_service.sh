@@ -1,36 +1,47 @@
 #!/usr/bin/env bash
 # Install & Enable EC Voltage & Fast PPT Patcher Systemd Service (Persistent Across Boots)
+set -euo pipefail
 
 if [ "$EUID" -ne 0 ]; then
-  echo "Error: Please run as root (e.g., sudo ./install_service.sh)"
+  echo "Error: Please run as root (e.g., sudo ./install_service.sh)" >&2
   exit 1
 fi
 
-SCRIPT_PATH="/home/manupa/18650_battery_mod/ec_voltage_patcher.py"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_PATH="${SCRIPT_DIR}/ec_voltage_patcher.py"
 SERVICE_PATH="/etc/systemd/system/ec-voltage-patcher.service"
+PYTHON_BIN="$(command -v python3 || echo /usr/bin/python3)"
+MODPROBE_BIN="$(command -v modprobe || echo /sbin/modprobe)"
+
+if [ ! -f "$SCRIPT_PATH" ]; then
+  echo "Error: Patcher script not found at $SCRIPT_PATH" >&2
+  exit 1
+fi
 
 chmod +x "$SCRIPT_PATH"
-[ -f /usr/local/bin/ryzenadj ] && chmod +x /usr/local/bin/ryzenadj
+if [ -f /usr/local/bin/ryzenadj ]; then
+  chmod +x /usr/local/bin/ryzenadj
+fi
 
 # 1. Ensure kernel module ec_sys with write_support=1 loads on boot
 echo "Configuring persistent ec_sys kernel module..."
-echo "ec_sys" > /etc/modules-load.d/ec_sys.conf
-echo "options ec_sys write_support=1" > /etc/modprobe.d/ec_sys.conf
+printf 'ec_sys\n' > /etc/modules-load.d/ec_sys.conf
+printf 'options ec_sys write_support=1\n' > /etc/modprobe.d/ec_sys.conf
 
 # 2. Load module immediately
-modprobe ec_sys write_support=1 2>/dev/null
+"$MODPROBE_BIN" ec_sys write_support=1 2>/dev/null || true
 
 # 3. Create systemd unit file
 cat << EOF > "$SERVICE_PATH"
 [Unit]
-Description=EC RAM Voltage, Capacity & Fast PPT 45W Patcher (3.0+ GHz Boost)
+Description=EC RAM Voltage, Capacity & Fast PPT Patcher (Option A 35W Profile)
 After=multi-user.target
 Wants=multi-user.target
 
 [Service]
 Type=simple
-ExecStartPre=/sbin/modprobe ec_sys write_support=1
-ExecStart=/usr/bin/python3 $SCRIPT_PATH
+ExecStartPre=${MODPROBE_BIN} ec_sys write_support=1
+ExecStart=${PYTHON_BIN} "${SCRIPT_PATH}"
 Restart=always
 RestartSec=2s
 
